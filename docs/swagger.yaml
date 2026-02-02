@@ -1,0 +1,332 @@
+definitions:
+  model.ErrorResponse:
+    properties:
+      code:
+        type: integer
+      message:
+        type: string
+    type: object
+  model.Product:
+    properties:
+      availability:
+        type: string
+      book_id:
+        type: integer
+      category:
+        type: string
+      isbn:
+        type: string
+      name:
+        type: string
+      rental_costs:
+        type: number
+    type: object
+  model.RentalHistory:
+    properties:
+      history_id:
+        type: integer
+      product_id:
+        type: integer
+      rental_cost:
+        type: number
+      rented_at:
+        type: string
+      return_at:
+        type: string
+      user_id:
+        type: integer
+    type: object
+  model.Users:
+    properties:
+      deposit:
+        type: number
+      email:
+        type: string
+      is_verified:
+        type: boolean
+      password:
+        type: string
+      user_id:
+        type: integer
+      username:
+        type: string
+      verification_token:
+        type: string
+    type: object
+info:
+  contact: {}
+  title: Product Rental API
+  version: "1.0"
+paths:
+  /Login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user and return a JWT token
+      parameters:
+      - description: Login Credentials (Email & Password)
+        in: body
+        name: credentials
+        required: true
+        schema:
+          $ref: '#/definitions/model.Users'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: JWT Token
+          schema:
+            type: string
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: User Login
+      tags:
+      - auth
+  /Products:
+    get:
+      description: Retrieve a list of all products in the store
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            items:
+              $ref: '#/definitions/model.Product'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Get all products
+      tags:
+      - products
+    post:
+      consumes:
+      - application/json
+      description: Add a new product to the inventory
+      parameters:
+      - description: Product Data
+        in: body
+        name: product
+        required: true
+        schema:
+          $ref: '#/definitions/model.Product'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Product'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Create a new product
+      tags:
+      - products
+  /Register:
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account
+      parameters:
+      - description: User Registration Data
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/model.Users'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Users'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Register a new user
+      tags:
+      - auth
+  /Rental-history:
+    get:
+      description: Retrieve rental history for the logged-in user via JWT
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            items:
+              $ref: '#/definitions/model.RentalHistory'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get user rental history
+      tags:
+      - rentals
+    post:
+      consumes:
+      - application/json
+      description: Create a new rental history entry
+      parameters:
+      - description: Rental Data
+        in: body
+        name: history
+        required: true
+        schema:
+          $ref: '#/definitions/model.RentalHistory'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.RentalHistory'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Record a rental
+      tags:
+      - rentals
+  /Update-deposit:
+    put:
+      consumes:
+      - application/json
+      description: Update the balance/deposit for a user
+      parameters:
+      - description: Updated User Data
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/model.Users'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Users'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Update user deposit
+      tags:
+      - users
+  /Update-pass:
+    put:
+      consumes:
+      - application/json
+      description: Update the password
+      parameters:
+      - description: Updated User Data
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/model.Users'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Users'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Update user pass
+      tags:
+      - users
+  /UpdatePassSendEmail:
+    post:
+      consumes:
+      - application/json
+      description: Update the password
+      parameters:
+      - description: Sent email
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/model.Users'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Users'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Send email verification
+      tags:
+      - users
+  /Verify:
+    get:
+      consumes:
+      - application/json
+      description: Update the balance/deposit for a user
+      parameters:
+      - description: Verified
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/model.Users'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Users'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/model.ErrorResponse'
+      summary: Verify user token
+      tags:
+      - users
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

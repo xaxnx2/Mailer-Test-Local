@@ -1,0 +1,19 @@
+# .mockery.yaml
+all: true
+dir: "mocks"
+mockname: "Mock{{.InterfaceName}}"
+outpkg: "mocks"
+filename: "mock_{{.InterfaceNameLower}}.go"
+
+
+# Specific settings for your interfaces
+packages:
+  # This targets your repository package
+  GC3/REPOSITORY:
+    config:
+      all: true
+  
+  # This targets your service package where the Mailer interface lives
+  GC3/service:
+    config:
+      all: true
